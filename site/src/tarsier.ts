@@ -12,7 +12,7 @@ const EYES = [
 ]
 const EYE = { y: 2.45, z: 0.74, radius: 0.7 }
 /** How far below the first branch the feet stand. DROP in make-relief.py. */
-const PERCH = 305 / 200
+const PERCH = 262 / 200
 const NECK = new THREE.Vector3(0, 1.35, 0)
 /** What every painted surface needs to know about the time of day and the visitor's light. */
 export class Mood {

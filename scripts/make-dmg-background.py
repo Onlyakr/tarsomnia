@@ -19,7 +19,7 @@ SCALE = 2  # pixels per point
 ART = 0.262  # points per pixel of the concept art
 CENTRE, TOP = 330, 218  # where the middle and top of the art go
 INK, SKY = "#42161C", "#FCADA5"
-DROP = 305  # art pixels from the first branch to the second, as in make-relief.py
+DROP = 262  # art pixels from the first branch to the second, as in make-relief.py
 
 scene = Image.new("RGB", (WIDTH * SCALE, HEIGHT * SCALE), SKY)
 

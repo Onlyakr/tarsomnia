@@ -1,5 +1,5 @@
 # /// script
-# dependencies = ["numpy", "pillow", "scipy"]
+# dependencies = ["numpy", "pillow", "scipy", "scikit-image"]
 # ///
 """Turns the concept art into layers the site can light, turn and blink. Run it with `pnpm art`.
 
@@ -16,13 +16,15 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 from scipy import ndimage
+from skimage.color import rgb2lab
+from skimage.segmentation import watershed
 
 ROOT = Path(__file__).resolve().parents[1]
 ART = ROOT.parent / "design" / "concepts"
 OUT = ROOT / "public"
 SIDE = 1254
-DROP = 305  # how far below the art's branch the second one sits
-TALL = 1450  # room for that branch, and the feet on it. The art stops above both
+DROP = 262  # how far below the art's branch the second one sits: just where the art's own fur runs out
+TALL = 1410  # room for that branch and the feet on it
 EYES = {"left": (460, 555), "right": (801, 555)}
 EYE_RADIUS = 138
 STEP = 11  # pixels between relief points
@@ -73,10 +75,39 @@ def hairy(distance, length, seed):
 
 
 def complete(art):
-    """Carries the fur on below the art, down behind the lower branch."""
-    source_y = np.where(ys > 1246, 1246 - (ys - 1246) * 0.8, ys)
-    tall = np.dstack([ndimage.map_coordinates(art[..., c], [source_y, xs], order=1) for c in range(3)])
-    return tall * (1 - 0.42 * fade(ys, 1200, 1310))[..., None]
+    """The art with room below it. The last row carries on, but only the lower branch is ever seen there."""
+    return np.concatenate([art, np.repeat(art[-1:], TALL - SIDE, axis=0)])
+
+
+HANDS = {  # columns and rows that hold each hand, and where its foot goes
+    "right": {"box": (890, 1140, 805, 1080), "foot": 486, "tips": []},
+    "left": {"box": (890, 1140, 170, 450), "foot": 770, "tips": [(83, 187, 28.5, 29.5), (154.5, 189, 28, 29.5)]},
+}
+
+
+def outline(hand):
+    """The exact shape of a hand, from its colour and its edges in both pictures, with a one pixel soft rim."""
+    top, bottom, left, right = hand["box"]
+    labs = [rgb2lab(art[top:bottom, left:right] / 255) for art in (awake, asleep)]
+    # Skin is redder than bark, and paler and pinker than fur.
+    skin = sum((lab[..., 1] > 17) & (lab[..., 0] > 46) & (np.degrees(np.arctan2(lab[..., 2], lab[..., 1])) < 54) for lab in labs)
+    skin = ndimage.gaussian_filter(skin.astype(np.float32) / 2, 1.5)
+    seeds = np.zeros(skin.shape, int)
+    seeds[ndimage.binary_erosion(skin < 0.2, iterations=3)] = 1
+    seeds[ndimage.binary_erosion(skin > 0.75, iterations=4)] = 2
+    edges = sum(ndimage.gaussian_gradient_magnitude(lab[..., c], 1.2) for lab in labs for c in range(3))
+    shape = watershed(edges, seeds) == 2
+    pieces, count = ndimage.label(shape)
+    shape = pieces == 1 + int(np.argmax(ndimage.sum(shape, pieces, range(1, count + 1))))
+
+    py, px = np.mgrid[0 : shape.shape[0], 0 : shape.shape[1]]
+    for x, y, width, height in hand["tips"]:  # fingertips in deep shade, which the colours lose
+        shape |= ((px - x) / width) ** 2 + ((py - y) / height) ** 2 < 1
+    for row in range(30, 95):  # the shaded palm between the fingers, above the bark
+        filled = np.flatnonzero(shape[row])
+        shape[row, filled.min() : filled.max()] = True
+    shape = ndimage.binary_closing(np.pad(shape, 12), iterations=7)[12:-12, 12:-12]
+    return fade(ndimage.gaussian_filter(shape.astype(np.float32), 1.6), 0.3, 0.75)
 
 
 def lower_branch(art):
@@ -99,25 +130,18 @@ def lower_branch(art):
     gy, gx = np.mgrid[0 : bottom - top, 0:SIDE]
     row = np.dstack([ndimage.map_coordinates(row[..., c], [gy, np.broadcast_to(squeeze, gy.shape)], order=1) for c in range(4)])
 
-    # Each foot is the opposite hand, mirrored. The soft mask keeps the fingers and lets bark and fur blend.
-    for left, right, place in ((820, 1066, 478), (184, 436, 778)):
-        hand = band[:, left:right][:, ::-1]
-        wide = right - left
-        py, px = np.mgrid[top:bottom, 0:wide].astype(np.float32)
-        mask = fade(px, 2, 26) * (1 - fade(px, wide - 26, wide - 2)) * fade(py, 893, 935) * (1 - fade(py, 1130, 1138))
-        # Above the bark, keep the hand and the shadow close round it. Below, only fingertips, which are far redder than bark.
-        skin = ndimage.binary_closing((hand[..., 2] > 66) & (hand[..., 0] > 140), iterations=4)
-        near = ndimage.gaussian_filter(ndimage.binary_dilation(skin, iterations=16).astype(np.float32), 7)
-        flesh = ndimage.binary_opening((hand[..., 2] > 54) & (hand[..., 0] > 125) & (hand[..., 0] - hand[..., 1] > 42), iterations=3)
-        pieces, _ = ndimage.label(flesh & (py > 1060))
-        fingers = np.setdiff1d(np.unique(pieces[(py > 1085) & (py < 1096)]), [0])  # whatever hangs down from the bark
-        tips = ndimage.gaussian_filter(ndimage.binary_dilation(np.isin(pieces, fingers), iterations=2).astype(np.float32), 1.2)
-        mask *= np.where(py < 1000, fade(near, 0.2, 0.9), np.where(py < 1098, 1, tips))
-        at = place - wide // 2
-        there = row[:, at : at + wide]
-        shown = mask * hand[..., 3] / 255
-        there[..., :3] = there[..., :3] * (1 - shown[..., None]) + hand[..., :3] * shown[..., None]
-        there[..., 3] = np.maximum(there[..., 3], 255 * shown)
+    # Each foot is the opposite hand, mirrored and cut out sharply, with the shadow it throws on the bark.
+    feet = np.zeros((bottom - top, SIDE), np.float32)
+    skin = np.zeros((bottom - top, SIDE, 3), np.float32)
+    for hand in HANDS.values():
+        _, _, left, right = hand["box"]
+        at = hand["foot"] - (right - left) // 2
+        feet[:, at : at + right - left] = outline(hand)[:, ::-1]
+        skin[:, at : at + right - left] = band[:, left:right, :3][:, ::-1]
+    shadow = np.maximum(ndimage.shift(ndimage.gaussian_filter(feet, 7), (5, 3)), ndimage.gaussian_filter(feet, 2.5))
+    row[..., :3] *= (1 - 0.5 * shadow * (1 - feet))[..., None]
+    row[..., :3] = row[..., :3] * (1 - feet[..., None]) + skin * feet[..., None]
+    row[..., 3] = np.maximum(row[..., 3], 255 * feet)
     full = np.zeros((TALL, SIDE, 4), np.float32)
     start = top + DROP
     end = min(bottom + DROP, TALL)
@@ -149,14 +173,10 @@ head_alpha = upper * (1 - fade(ys - chin, 2, 18))
 for x, y in EYES.values():
     head_alpha *= fade(np.hypot(xs - x, ys - y), EYE_RADIUS - 5, EYE_RADIUS - 2)
 
-# The fur keeps the width it has where the art ends, and goes no lower than the lower branch.
+# The art's own fur, down to its last row, then hidden behind the lower branch.
 tall_cut = upper.copy()
-for y in range(1236, TALL):
-    tall_cut[y] = upper[1236 - int((y - 1236) * 0.8)]
-# It draws in towards the feet, so the thighs do not stick out past them.
-waist = hairy(300 - 62 * fade(ys, 1200, 1330) - np.abs(xs - 630), 16, 2)
-to_waist = fade(ys, 1130, 1200)
-body_alpha = tall_cut * (1 - to_waist + waist * to_waist) * (1 - fade(ys, 1040 + DROP, 1060 + DROP))
+tall_cut[SIDE:] = upper[SIDE - 1]
+body_alpha = tall_cut * (1 - fade(ys, 1040 + DROP, 1060 + DROP))
 
 
 def body_layer(art):
@@ -180,8 +200,8 @@ for name, art in (("awake", awake), ("asleep", asleep)):
     bough = lower_branch(art)
     over = bough[..., 3:] / 255
     # The branch and feet press a soft shadow into the fur behind them.
-    press = ndimage.gaussian_filter(over[..., 0], 16)[..., None] * (1 - over)
-    body = body_layer(art) * (1 - 0.45 * press)
+    press = np.maximum(ndimage.gaussian_filter(over[..., 0], 14) * 0.9, ndimage.gaussian_filter(over[..., 0], 4))[..., None] * (1 - over)
+    body = body_layer(art) * (1 - 0.5 * press)
     alpha = np.maximum(body_alpha, over[..., 0])
     save(f"body-{name}.webp", (body * (1 - over) + bough[..., :3] * over)[680:], alpha[680:])
 
