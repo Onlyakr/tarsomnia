@@ -1,3 +1,20 @@
+# Build output
 .build/
 dist/
+node_modules/
+*.dmg
+
+# Secrets and local settings
+.env*
+!.env.example
+*.pem
+*.p8
+*.p12
+*.cer
+*.mobileprovision
+.vercel/
+
+# Noise
 .DS_Store
+*.log
+xcuserdata/
