@@ -1,5 +1,0 @@
-# Replaces .gitignore for uploads, so the DMG goes along.
-node_modules
-dist
-.vercel
-.env*

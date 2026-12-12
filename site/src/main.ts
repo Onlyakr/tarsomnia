@@ -14,6 +14,9 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches
 const wide = matchMedia('(min-width: 800px)')
 const find = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!
 
+/** Always the newest release. See "Release" in the README. */
+const DOWNLOAD = 'https://github.com/Onlyakr/tarsomnia/releases/latest/download/Tarsomnia.dmg'
+
 /** One shot per section in copy.ts. */
 const shots: { wide: Shot; narrow: Shot }[] = [
   // Lower on a phone, to leave room for the title.
@@ -40,13 +43,16 @@ function render(language: Language) {
       const section = document.createElement('section')
       if (heading) section.append(Object.assign(document.createElement('h2'), { textContent: heading }))
       section.append(Object.assign(document.createElement('p'), { textContent: text }))
-      if (download) section.append(Object.assign(document.createElement('a'), { textContent: words.download, href: '/Tarsomnia.dmg', download: '' }))
+      if (download) section.append(Object.assign(document.createElement('a'), { textContent: words.download, href: DOWNLOAD }))
       return section
     }),
   )
   const hint = Object.assign(document.createElement('p'), { className: 'hint', textContent: words.hint })
   find('main section').append(hint)
   find('#switch').setAttribute('aria-label', words.night)
+  find('#note strong').textContent = words.blocked
+  find('#note span').textContent = words.allow
+  find('#note button').setAttribute('aria-label', words.close)
   const other = find<HTMLButtonElement>('#language')
   other.textContent = words.other
   other.lang = language === 'en' ? 'th' : 'en'
@@ -59,6 +65,13 @@ find('#language').addEventListener('click', () => {
   render(language)
   replan()
 })
+
+// macOS stops an app that Apple has not checked. The way past that only matters once someone has the app.
+const note = find('#note')
+find('main').addEventListener('click', (event) => {
+  if ((event.target as Element).closest('a')) note.classList.add('open')
+})
+find('#note button').addEventListener('click', () => note.classList.remove('open'))
 
 /** Fits the journey to the length of the text again. Nothing to fit until the scene is there. */
 let replan = () => {}

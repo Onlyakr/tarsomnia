@@ -32,16 +32,18 @@ pnpm art     # recut the character from design/concepts (needs uv)
 pnpm props   # render the sun, moon, clouds, star and title (needs Blender and ImageMagick)
 ```
 
-The download button serves `site/public/Tarsomnia.dmg`, which is not in git. Make it before deploying:
+Vercel builds `site/` and publishes it on every push to `main`.
+
+## Release
+
+The page's download button always points at the newest GitHub release.
+
+1. Raise `CFBundleShortVersionString` and `CFBundleVersion` in `Resources/Info.plist`, commit and push.
+2. Build and publish, with the new version in place of `1.0.1`:
 
 ```sh
 ./scripts/build-dmg.sh
-```
-
-Deploy from this Mac, because the DMG is not in git:
-
-```sh
-cd site && npx vercel deploy --prod
+gh release create v1.0.1 dist/Tarsomnia.dmg --generate-notes
 ```
 
 The app is signed ad hoc, not notarized by Apple. On another Mac, the first open has to be allowed in System Settings > Privacy & Security > Open Anyway.

@@ -1,11 +1,11 @@
 #!/bin/sh
-# Builds the app and packs it as site/public/Tarsomnia.dmg: open it, then drag the app onto Applications.
+# Builds the app and packs it as dist/Tarsomnia.dmg: open it, then drag the app onto Applications.
 # Needs uv.
 set -eu
 cd "$(dirname "$0")/.."
 ./scripts/build-app.sh
 work="$(mktemp -d)"
-out=site/public/Tarsomnia.dmg
+out=dist/Tarsomnia.dmg
 
 uv run scripts/make-dmg-background.py "$work/back.jpg"
 rm -f "$out"
