@@ -6,14 +6,33 @@
     <meta name="description" content="Tarsomnia keeps your Mac awake while your AI agents work. One switch." />
     <meta name="theme-color" content="#fcada5" />
     <link rel="icon" href="/icon.png" />
-    <title>Tarsomnia</title>
+    <title>Tarsomnia: keeps your Mac awake while AI agents work</title>
+    <link rel="canonical" href="https://tarsomnia.vercel.app/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Tarsomnia" />
+    <meta property="og:description" content="Keeps your Mac awake while your AI agents work. One switch." />
+    <meta property="og:url" content="https://tarsomnia.vercel.app/" />
+    <meta property="og:image" content="https://tarsomnia.vercel.app/og.jpg" />
+    <meta property="og:image:alt" content="A furry tarsier with huge yellow eyes, wide awake on a branch under the moon" />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
-    <h1 class="title"><img src="/title.webp" alt="Tarsomnia" /></h1>
-    <canvas id="world" aria-hidden="true"></canvas>
-    <button id="language" type="button"></button>
-    <main></main>
-    <button id="switch" type="button" role="switch"><span></span></button>
+    <header>
+      <h1 class="title"><img src="/title.webp" alt="Tarsomnia" width="2400" height="389" fetchpriority="high" /></h1>
+      <canvas id="world" aria-hidden="true"></canvas>
+      <button id="language" type="button"></button>
+    </header>
+    <main>
+      <noscript>
+        <section>
+          <p>Keeps your Mac awake while your AI agents work. One switch. Needs macOS 15 or later.</p>
+          <a href="/Tarsomnia.dmg" download>Download for Mac</a>
+        </section>
+      </noscript>
+    </main>
+    <footer>
+      <button id="switch" type="button" role="switch" aria-checked="false"><span></span></button>
+    </footer>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

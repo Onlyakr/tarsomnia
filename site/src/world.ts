@@ -73,6 +73,7 @@ const nightAt = (turn: number) => 0.5 - 0.5 * Math.cos(turn * FULL_TURN)
 
 export class World {
   readonly shot: Shot
+  readonly ready: Promise<void>
   onNight: (isNight: boolean) => void = () => {}
   onWake: (wake: number) => void = () => {}
 
@@ -92,6 +93,7 @@ export class World {
   private moon!: Body
   /** How dark it looks, which trails a little behind the time of day so nothing jumps. */
   private gloom = 0
+  private sky = ''
   /** Where the sky is heading by itself, until it gets there. */
   private heading?: { isNight: boolean; turn: number }
   private wakeSpeed = 0
@@ -107,6 +109,8 @@ export class World {
   ) {
     this.shot = { ...first }
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
+    // Checking makes the page wait for every shader.
+    this.renderer.debug.checkShaderErrors = import.meta.env.DEV
     this.renderer.toneMapping = THREE.NeutralToneMapping
     const environment = new THREE.PMREMGenerator(this.renderer)
     this.scene.environment = environment.fromScene(new RoomEnvironment(), 0.04).texture
@@ -117,7 +121,10 @@ export class World {
     this.listen()
     new ResizeObserver(() => this.resize()).observe(canvas)
     this.resize()
-    this.renderer.setAnimationLoop(() => this.frame())
+    // Compiling first, off the main thread, keeps the page responsive while the graphics card gets ready.
+    this.ready = this.renderer.compileAsync(this.scene, this.camera).then(() => void this.renderer.setAnimationLoop(() => this.frame()))
+    // A phone can take the graphics card away from a page in the background. Starting again is the sure way back.
+    canvas.addEventListener('webglcontextrestored', () => location.reload())
   }
 
   /** A prop rendered in Blender. A sprite always faces the viewer, so it never looks stretched at the edges. */
@@ -414,7 +421,7 @@ export class World {
 
   private paintSky(night: number, time: number) {
     const sky = gsap.utils.interpolate(['#fcada5', '#e07f86', '#5c49a0'], night) as string
-    document.documentElement.style.setProperty('--sky', sky)
+    if (sky !== this.sky) document.documentElement.style.setProperty('--sky', (this.sky = sky))
 
     for (const cloud of this.clouds.children as THREE.Sprite[]) {
       const x = cloud.userData.x as number

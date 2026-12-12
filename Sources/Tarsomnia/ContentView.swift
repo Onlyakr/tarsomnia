@@ -123,14 +123,25 @@ private struct Stage: View, Animatable {
 
 /// The pictures between asleep and awake, made by scripts/make-frames.py.
 private enum Frames {
-    static let images: [Image] = (0..<48).map { index in
+    private static let files: [Data] = (0..<48).map { index in
         let name = String(format: "%02d", index)
         guard let url = Bundle.main.url(forResource: name, withExtension: "jpg", subdirectory: "Frames"),
-              let picture = NSImage(contentsOf: url) else { fatalError("Missing frame \(name)") }
-        return Image(nsImage: picture)
+              let file = try? Data(contentsOf: url) else { fatalError("Missing frame \(name)") }
+        return file
     }
+    private static var shown: (index: Int, image: Image)?
 
+    /// Keeps only the picture on screen, and not its image source either, which remembers what it made.
+    /// The system holds an unpacked copy of every picture that is kept, 2 MB each.
     static func image(at wake: Double) -> Image {
-        images[Int((wake * Double(images.count - 1)).rounded())]
+        let index = Int((wake * Double(files.count - 1)).rounded())
+        if let shown, shown.index == index { return shown.image }
+        guard let source = CGImageSourceCreateWithData(files[index] as CFData, nil),
+              let picture = CGImageSourceCreateImageAtIndex(source, 0, nil) else {
+            fatalError("Unreadable frame \(index)")
+        }
+        let image = Image(decorative: picture, scale: 2)
+        shown = (index, image)
+        return image
     }
 }

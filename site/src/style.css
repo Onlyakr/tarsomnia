@@ -45,7 +45,31 @@ body {
   text-align: center;
 }
 
+/* Until the scene is ready there is nothing for the switch to move. */
+#switch {
+  visibility: hidden;
+}
+
+.ready #switch {
+  visibility: visible;
+}
+
+/* No WebGL: a picture takes the scene's place. */
+.still :is(#world, .hint) {
+  display: none;
+}
+
+.still header::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100svh;
+  background: url('/still.webp') center bottom / min(92vw, 70vh) no-repeat;
+}
+
 .title img {
+  width: auto;
+  height: auto;
   max-width: 100%;
   max-height: 40vh;
   filter: brightness(1.07) drop-shadow(0 8px 10px #7a2f3a40);
@@ -226,6 +250,10 @@ a:active {
 }
 
 @media (max-width: 799px) {
+  .still header::after {
+    background-position: center 38%;
+  }
+
   .title {
     top: 8svh;
   }

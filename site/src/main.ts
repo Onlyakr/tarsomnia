@@ -57,54 +57,72 @@ render(language)
 find('#language').addEventListener('click', () => {
   language = language === 'en' ? 'th' : 'en'
   render(language)
-  plan()
+  replan()
 })
 
-const mood = new Mood()
-const [tarsier, sun, moon, star, cloudA, cloudB] = await Promise.all([
-  Tarsier.load(mood),
-  ...['sun', 'moon', 'star', 'cloud-a', 'cloud-b'].map(texture),
-] as const)
-const layout = () => (wide.matches ? 'wide' : 'narrow')
-const world = new World(find<HTMLCanvasElement>('#world'), tarsier, mood, still, shots[0][layout()], { sun, moon, star, cloudA, cloudB })
+/** Fits the journey to the length of the text again. Nothing to fit until the scene is there. */
+let replan = () => {}
 
-const toggle = find<HTMLButtonElement>('#switch')
-const showNight = (isNight: boolean) => {
-  toggle.setAttribute('aria-checked', String(isNight))
-  document.documentElement.classList.toggle('night', isNight)
-}
-showNight(false)
-world.onNight = showNight
-world.onWake = (wake) => {
-  toggle.style.setProperty('--wake', wake.toFixed(4))
-  toggle.style.setProperty('--frame', String(Math.round(wake * 23)))
-}
-world.attachSwitch(toggle, 52)
+async function start() {
+  const mood = new Mood()
+  const [tarsier, sun, moon, star, cloudA, cloudB] = await Promise.all([
+    Tarsier.load(mood),
+    ...['sun', 'moon', 'star', 'cloud-a', 'cloud-b'].map(texture),
+  ] as const)
+  const layout = () => (wide.matches ? 'wide' : 'narrow')
+  const world = new World(find<HTMLCanvasElement>('#world'), tarsier, mood, still, shots[0][layout()], { sun, moon, star, cloudA, cloudB })
 
-let journey: gsap.core.Timeline | undefined
-function plan() {
-  journey?.scrollTrigger?.kill()
-  journey?.kill()
-  const path = shots.map((entry) => entry[layout()])
-  Object.assign(world.shot, path[0])
-  // Each shot lands when its section is in the middle of the window.
-  const end = document.documentElement.scrollHeight - innerHeight
-  const stops = [...document.querySelectorAll('section')].map((section) =>
-    gsap.utils.clamp(0, 1, (section.offsetTop + section.offsetHeight / 2 - innerHeight / 2) / end),
-  )
-  journey = gsap.timeline({
-    defaults: { ease: 'sine.inOut' },
-    scrollTrigger: { trigger: 'main', start: 'top top', end: 'bottom bottom', scrub: still ? true : 0.8, onUpdate: () => world.releaseSky() },
+  const toggle = find<HTMLButtonElement>('#switch')
+  const showNight = (isNight: boolean) => {
+    toggle.setAttribute('aria-checked', String(isNight))
+    document.documentElement.classList.toggle('night', isNight)
+  }
+  showNight(false)
+  world.onNight = showNight
+  let shownWake = -1
+  world.onWake = (wake) => {
+    if (wake === shownWake) return
+    shownWake = wake
+    toggle.style.setProperty('--wake', wake.toFixed(4))
+    toggle.style.setProperty('--frame', String(Math.round(wake * 23)))
+  }
+  world.attachSwitch(toggle, 52)
+
+  let journey: gsap.core.Timeline | undefined
+  function plan() {
+    journey?.scrollTrigger?.kill()
+    journey?.kill()
+    const path = shots.map((entry) => entry[layout()])
+    Object.assign(world.shot, path[0])
+    // Each shot lands when its section is in the middle of the window.
+    const end = document.documentElement.scrollHeight - innerHeight
+    const stops = [...document.querySelectorAll('section')].map((section) =>
+      gsap.utils.clamp(0, 1, (section.offsetTop + section.offsetHeight / 2 - innerHeight / 2) / end),
+    )
+    journey = gsap.timeline({
+      defaults: { ease: 'sine.inOut' },
+      scrollTrigger: { trigger: 'main', start: 'top top', end: 'bottom bottom', scrub: still ? true : 0.8, onUpdate: () => world.releaseSky() },
+    })
+    for (let i = 1; i < path.length; i++) journey.to(world.shot, { ...path[i], duration: stops[i] - stops[i - 1] }, stops[i - 1])
+  }
+  plan()
+  replan = plan
+
+  let width = innerWidth
+  addEventListener('resize', () => {
+    // Phones resize the height whenever the address bar hides. Only a new width changes the layout.
+    if (innerWidth === width) return
+    width = innerWidth
+    plan()
   })
-  for (let i = 1; i < path.length; i++) journey.to(world.shot, { ...path[i], duration: stops[i] - stops[i - 1] }, stops[i - 1])
+  await world.ready
 }
-plan()
 
-let width = innerWidth
-addEventListener('resize', () => {
-  // Phones resize the height whenever the address bar hides. Only a new width changes the layout.
-  if (innerWidth === width) return
-  width = innerWidth
-  plan()
-})
-document.documentElement.classList.add('ready')
+// Without WebGL the words, the download and a still picture are left.
+start().then(
+  () => document.documentElement.classList.add('ready'),
+  (error: unknown) => {
+    console.warn('The 3D scene could not start.', error)
+    document.documentElement.classList.add('still')
+  },
+)

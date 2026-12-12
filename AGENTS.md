@@ -17,3 +17,5 @@ A small macOS app (SwiftUI, Swift Package Manager) that keeps the screen and the
 - No visible text. The switch has an accessibility label in English and Thai.
 - Closing the lid still sleeps the Mac. Do not claim otherwise.
 - Run `./scripts/build-app.sh` and try the switch in the real app before calling work done. `pmset -g assertions` must list Tarsomnia only while it is on. There are no unit tests.
+- The app is sandboxed with no exceptions. Do not add an entitlement unless a feature the owner asked for needs it.
+- The page loads nothing from other sites, and the Content-Security-Policy in `site/vercel.json` enforces that. New assets are served from `site/public`.
