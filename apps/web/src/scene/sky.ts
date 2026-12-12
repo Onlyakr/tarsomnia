@@ -31,6 +31,9 @@ const STARS = [
  */
 const track = (x: number, lift: number) => 0.25 - 0.56 * x * x + lift
 
+/** A colour by its name in global.css. */
+const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(`--color-${name}`).trim()
+
 /** Everything behind the character: the sun, the moon, the clouds, the stars and the colour of the page. */
 export class Sky {
   readonly root = new THREE.Group()
@@ -38,6 +41,7 @@ export class Sky {
   private readonly moon: Body
   private readonly clouds: { sprite: THREE.Sprite; x: number }[]
   private readonly stars: { sprite: THREE.Sprite; width: number }[]
+  private readonly colours = ['day', 'dusk', 'night'].map(token)
   private shownColour = ''
 
   constructor(
@@ -102,7 +106,7 @@ export class Sky {
   update(turn: number, dark: number, time: number) {
     this.placeBodies(turn)
 
-    const colour = gsap.utils.interpolate(['#fcada5', '#e07f86', '#5c49a0'], dark) as string
+    const colour = gsap.utils.interpolate(this.colours, dark) as string
     if (colour !== this.shownColour) document.documentElement.style.setProperty('--sky', colour)
     this.shownColour = colour
 

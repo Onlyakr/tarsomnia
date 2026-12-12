@@ -1,25 +1,49 @@
 import type { Ref } from 'react'
 import type { Copy } from '../copy'
-import styles from './Story.module.css'
+import { ButtonLink } from './ButtonLink'
 
 /** Served with the page while the repository is private. */
 const DOWNLOAD = '/Tarsomnia.dmg'
+
+/** On a wide screen each beat keeps clear of what its shot shows. On a narrow one they all sit at the bottom. */
+const PLACES = [
+  // Ends above the branch.
+  'pb-[130px] wide:min-h-svh wide:justify-end wide:pb-[38svh]',
+  // Clear of the branch, which crosses below the middle.
+  'pb-[124px] wide:min-h-[130vh] wide:justify-center wide:pb-[14vh]',
+  'pb-[124px] wide:min-h-[130vh] wide:justify-center wide:pb-[14vh]',
+  // On the right, clear of the moon.
+  'pb-[124px] *:w-full wide:min-h-[130vh] wide:items-end wide:justify-center wide:pt-[30vh] wide:pb-0',
+  'pb-[124px] wide:min-h-[130vh] wide:justify-center wide:pb-0',
+  'pb-[124px] wide:min-h-svh wide:justify-center wide:pb-[14vh]',
+]
+
+const HEADING =
+  'mb-5 font-display text-[2.1rem] leading-[1.08] tracking-[-0.015em] text-balance whitespace-pre-line wide:text-[clamp(2.4rem,4.2vw,4.25rem)] th:font-sans th:leading-[1.35] th:font-semibold th:tracking-normal wide:th:text-[clamp(2.1rem,3.8vw,3.7rem)]'
 
 type StoryProps = { ref: Ref<HTMLElement>; words: Copy; onDownload: () => void }
 
 export function Story({ ref, words, onDownload }: StoryProps) {
   return (
-    <main ref={ref} className={styles.story}>
+    // The scene behind takes the pointer, except on the links.
+    <main ref={ref} className="pointer-events-none relative">
       {words.beats.map(({ heading, text, download }, i) => (
-        <section key={i} className={styles.beat}>
-          {heading && <h2 className={styles.heading}>{heading}</h2>}
-          <p className={styles.text}>{text}</p>
+        <section
+          key={i}
+          className={`flex min-h-svh flex-col items-start justify-end px-6 *:max-w-[30rem] wide:px-[7vw] ${PLACES[i]}`}
+        >
+          {heading && <h2 className={HEADING}>{heading}</h2>}
+          <p className={`text-lg leading-[1.55] wide:text-xl wide:leading-[1.55] ${i === 0 ? 'max-w-[19rem]!' : ''}`}>
+            {text}
+          </p>
           {download && (
-            <a className={styles.download} href={DOWNLOAD} download onClick={onDownload}>
+            <ButtonLink className="pointer-events-auto mt-6" href={DOWNLOAD} download onClick={onDownload}>
               {words.download}
-            </a>
+            </ButtonLink>
           )}
-          {i === 0 && <p className={styles.hint}>{words.hint}</p>}
+          {i === 0 && (
+            <p className="absolute top-[calc(100svh-64px)] right-[7vw] hidden wide:block still:hidden">{words.hint}</p>
+          )}
         </section>
       ))}
     </main>

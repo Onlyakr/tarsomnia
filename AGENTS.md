@@ -14,6 +14,7 @@ A Mac app that keeps the Mac awake while its switch is on, and its landing page.
   - `switch.ts`: the link between the scene and the React switch.
   - `world.ts`: the renderer, the camera and each frame.
 - `apps/web/src/copy.ts`: every word on the page, in English and Thai.
+- `apps/web/src/styles/global.css`: the design tokens, for Tailwind and for the scene. Name a colour here before using it twice.
 - `art`: the original pictures and the scripts that generate `apps/mac/Resources` and most of `apps/web/public`. Change the script, not the generated file.
 
 ## Always
@@ -33,5 +34,7 @@ A Mac app that keeps the Mac awake while its switch is on, and its landing page.
 - The character is the art laid over a relief, so it only works from the front. Keep the camera within about 0.3 radians of it.
 - The sun and moon run on one fixed track (`track` in `sky.ts`). One follows the pointer along it, and has to get 70% of the way to the edge of the window, or be flicked, to bring the other one in from the opposite edge. The switch tips over at half.
 - Anything that changes on every frame is set on the element, not through React state.
+- Style with Tailwind. `EyeSwitch.module.css` is the exception, as nearly every line of it is worked out from `--wake`.
+- Make a component reusable when a second place needs it, not before.
 - It loads nothing from other sites. The Content-Security-Policy in `astro.config.mjs` and the headers in `vercel.json` enforce that.
 - Run `vp run check` and `vp run build` before calling work done.

@@ -1,30 +1,58 @@
+@import 'tailwindcss';
+
+/* Every colour, font, shadow and size that has a name. `static` keeps them all in the page, as the 3D scene reads some. */
+@theme static {
+  --color-day: #fcada5;
+  --color-dusk: #e07f86;
+  --color-night: #5c49a0;
+  --color-cream: #fff3dc;
+  --color-cocoa: #42161c;
+  --color-paper: #fff6ea;
+  --color-shade: #2a0f2a;
+
+  --font-sans: Mitr, sans-serif;
+  --font-display: 'Bagel Fat One', Mitr, sans-serif;
+
+  --shadow-button: inset 0 2px 2px #ffffff59, inset 0 -3px 6px #2a0f2a59, 0 6px 14px #2a0f2a40;
+  --shadow-note: inset 0 2px 2px #fff, inset 0 -4px 8px #c98a5c40, 0 14px 34px #2a0f2a59;
+
+  /* From here up, the text sits beside the character. Below, under it. journey.ts has the same number. */
+  --breakpoint-wide: 800px;
+}
+
+/* These change with the time of day. The scene sets --sky on every frame. */
+@theme inline {
+  --color-sky: var(--sky);
+  --color-ink: var(--ink);
+  --color-on-ink: var(--on-ink);
+}
+
 /* The class on <html> says how the scene is doing: ready, still (no WebGL), and night while the animal is awake. */
-:root {
-  --sky: #fcada5;
-  --ink: #42161c;
-  --button-text: #ffd9d3;
-  background: var(--sky);
-  color: var(--ink);
-  font-family: Mitr, sans-serif;
-  transition: color 0.4s;
-}
+@custom-variant ready (html.ready &);
+@custom-variant still (html.still &);
+@custom-variant th (&:lang(th));
 
-:root.night {
-  --ink: #fff3dc;
-  --button-text: #3b2c80;
-}
+@layer base {
+  :root {
+    --sky: var(--color-day);
+    --ink: var(--color-cocoa);
+    --on-ink: #ffd9d3;
+    background: var(--sky);
+    color: var(--ink);
+    /* Each font's own, as Thai needs more room than Latin. */
+    line-height: normal;
+    transition: color 0.4s;
+  }
 
-* {
-  box-sizing: border-box;
-}
+  :root.night {
+    --ink: var(--color-cream);
+    --on-ink: #3b2c80;
+  }
 
-body {
-  margin: 0;
-}
-
-:is(a, button):focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 4px;
+  :is(a, button):focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 4px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

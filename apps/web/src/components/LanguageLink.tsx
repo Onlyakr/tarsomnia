@@ -1,6 +1,5 @@
 import type { MouseEvent } from 'react'
 import { languages, type Language } from '../copy'
-import styles from './LanguageLink.module.css'
 
 /** A real link, so it works before and without JavaScript. With it, the words change in place and the scene carries on. */
 export function LanguageLink({ to, onChange }: { to: Language; onChange: (language: Language) => void }) {
@@ -14,7 +13,13 @@ export function LanguageLink({ to, onChange }: { to: Language; onChange: (langua
     onChange(to)
   }
   return (
-    <a className={styles.link} href={path} hrefLang={to} lang={to} onClick={change}>
+    <a
+      className="fixed top-[18px] right-5 z-2 rounded-full bg-sky/75 px-3 py-2 text-ink"
+      href={path}
+      hrefLang={to}
+      lang={to}
+      onClick={change}
+    >
       {name}
     </a>
   )

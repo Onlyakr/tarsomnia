@@ -16,7 +16,7 @@ Closing the lid still puts the Mac to sleep. On battery, the Mac stays awake unt
 | Folder | What it is |
 | --- | --- |
 | [`apps/mac`](apps/mac) | The app: Swift and SwiftUI |
-| [`apps/web`](apps/web) | The landing page: Astro, React and Three.js, with Vite+ |
+| [`apps/web`](apps/web) | The landing page: Astro, React, Tailwind and Three.js, with Vite+ |
 | [`art`](art) | The two original pictures, and the scripts that turn them into everything both apps show |
 
 The two apps share the art and nothing else, so each is built on its own.

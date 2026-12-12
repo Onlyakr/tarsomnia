@@ -1,4 +1,5 @@
-/* The app's own switch. The page sets --wake, from 0 to 1, on every frame, and everything here follows it. */
+/* Kept out of Tailwind: nearly every line here is worked out from --wake.
+   The app's own switch. The page sets --wake, from 0 to 1, on every frame, and everything here follows it. */
 .switch {
   --stand: color-mix(in srgb, #4a3a8c calc(var(--wake, 0) * 100%), #e58f86);
   position: fixed;
@@ -13,10 +14,10 @@
   border-radius: 30px;
   background: color-mix(in srgb, #271c58 calc(var(--wake, 0) * 100%), #b8655f);
   box-shadow:
-    inset 0 4px 8px #2a0f2a80,
+    inset 0 4px 8px rgb(from var(--color-shade) r g b / 0.502),
     0 0 0 8px var(--stand),
     0 -2px 0 8px color-mix(in srgb, var(--stand) 65%, #fff),
-    0 10px 22px 4px #2a0f2a4d;
+    0 10px 22px 4px rgb(from var(--color-shade) r g b / 0.302);
   cursor: grab;
   touch-action: none;
   /* Until the scene is ready there is nothing for it to move. */
@@ -44,7 +45,7 @@
   height: 50px;
   border-radius: 50%;
   background: url('/knob.webp') calc(var(--frame, 0) * -50px) 0 / 1200px 50px;
-  box-shadow: 0 4px 7px #2a0f2a80;
+  box-shadow: 0 4px 7px rgb(from var(--color-shade) r g b / 0.502);
   transform: translateX(calc(var(--wake, 0) * 52px));
   transition:
     scale 0.15s ease-out,
@@ -53,5 +54,5 @@
 
 .switch:active .knob {
   scale: 0.95;
-  box-shadow: 0 2px 4px #2a0f2a80;
+  box-shadow: 0 2px 4px rgb(from var(--color-shade) r g b / 0.502);
 }
