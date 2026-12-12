@@ -6,7 +6,13 @@ A Mac app that keeps the Mac awake while its switch is on, and its landing page.
 
 - `apps/mac/Sources/Tarsomnia`: the app. `AppModel` holds the power assertion, and `isOn` is computed from it. `wakefulness` in `ContentView` is the one number that moves the eyes, colours and knob together.
 - `apps/web/src/components`: the page in React. It holds the words and the state.
-- `apps/web/src/scene`: the 3D scene in Three.js, with no React. `start.ts` is its only door. `Mood.wake` is the same number as the app's `wakefulness`.
+- `apps/web/src/scene`: the 3D scene in Three.js, with no React. Enter only through `start.ts`.
+  - `daylight.ts`: the time of day, which everything follows, and the hand that pulls it. Start here for how dragging feels.
+  - `sky.ts`: the sun, moon, clouds and stars, and the track the first two run on.
+  - `tarsier.ts`: the character. `Mood.wake` is the same number as the app's `wakefulness`.
+  - `shots.ts` and `journey.ts`: the camera's places, and how scrolling moves between them.
+  - `switch.ts`: the link between the scene and the React switch.
+  - `world.ts`: the renderer, the camera and each frame.
 - `apps/web/src/copy.ts`: every word on the page, in English and Thai.
 - `art`: the original pictures and the scripts that generate `apps/mac/Resources` and most of `apps/web/public`. Change the script, not the generated file.
 
@@ -25,7 +31,7 @@ A Mac app that keeps the Mac awake while its switch is on, and its landing page.
 ## The page
 
 - The character is the art laid over a relief, so it only works from the front. Keep the camera within about 0.3 radians of it.
-- The sun and moon run on one fixed track (`track` in `world.ts`). One follows the pointer along it, and has to get 70% of the way to the edge of the window, or be flicked, to bring the other one in from the opposite edge. The switch tips over at half.
+- The sun and moon run on one fixed track (`track` in `sky.ts`). One follows the pointer along it, and has to get 70% of the way to the edge of the window, or be flicked, to bring the other one in from the opposite edge. The switch tips over at half.
 - Anything that changes on every frame is set on the element, not through React state.
 - It loads nothing from other sites. The Content-Security-Policy in `astro.config.mjs` and the headers in `vercel.json` enforce that.
 - Run `vp run check` and `vp run build` before calling work done.

@@ -14,10 +14,12 @@ const EYE = { y: 2.45, z: 0.74, radius: 0.7 }
 /** How far below the first branch the feet stand. DROP in make-relief.py. */
 const PERCH = 262 / 200
 const NECK = new THREE.Vector3(0, 1.35, 0)
+
 /** What every painted surface needs to know about the time of day and the visitor's light. */
 export class Mood {
   /** How far awake the animal is, from 0 to 1. The lids, mouth and colours all follow it. */
   readonly wake = { value: 0 }
+  /** Where the light the pointer carries after dark is, and how strong. */
   readonly lamp = { value: new THREE.Vector3() }
   readonly glow = { value: 0 }
 }

@@ -6,7 +6,7 @@ export const languages: Record<Language, { path: string; name: string }> = {
   th: { path: '/th/', name: 'ไทย' },
 }
 
-export type Beat = { heading?: string; text: string; download?: true }
+type Beat = { heading?: string; text: string; download?: true }
 
 export type Copy = {
   description: string

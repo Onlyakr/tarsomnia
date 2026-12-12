@@ -1,8 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Language } from '../copy'
 import type { Scene } from '../scene/start'
-
-const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
 /** Runs the 3D scene behind the page. React holds the words and the state, and the scene draws itself. */
 export function useScene(language: Language) {
@@ -45,7 +43,7 @@ export function useScene(language: Language) {
   }, [isNight])
 
   // Another language makes the story longer or shorter.
-  useBrowserLayoutEffect(() => {
+  useEffect(() => {
     document.documentElement.lang = language
     scene.current?.plan()
   }, [language])

@@ -3,7 +3,7 @@ import { copy, type Language } from '../copy'
 import { BlockedNote } from './BlockedNote'
 import { EyeSwitch } from './EyeSwitch'
 import { LanguageLink } from './LanguageLink'
-import styles from './Scene.module.css'
+import styles from './Landing.module.css'
 import { Story } from './Story'
 import { useScene } from './useScene'
 

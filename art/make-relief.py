@@ -30,7 +30,6 @@ EYE_RADIUS = 138
 STEP = 11  # pixels between relief points
 
 ys, xs = np.mgrid[0:TALL, 0:SIDE].astype(np.float32)
-random = np.random.default_rng(4)
 
 
 def fade(x, low, high):
@@ -64,14 +63,6 @@ def clean(art):
     inside = colour[tuple(nearest)]
     blend = fade(cut, 0.75, 1)[..., None]
     return colour * blend + inside * (1 - blend)
-
-
-def hairy(distance, length, seed):
-    """A soft edge that frays into hairs. `distance` is in pixels, positive inside."""
-    noise = np.random.default_rng(seed).random((TALL, SIDE)).astype(np.float32)
-    strands = ndimage.gaussian_filter(noise, (6, 1.8))
-    strands = (strands - strands.mean()) / strands.std()
-    return fade(distance + strands * length * 0.3, -length * 0.5, length * 0.5)
 
 
 def complete(art):
