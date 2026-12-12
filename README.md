@@ -1,49 +1,71 @@
 # Tarsomnia
 
-A macOS app that keeps the Mac awake while AI agents work and you are away. It is one character and one switch.
+A macOS app that keeps your Mac awake while AI agents work and you are away. It is one tarsier and one switch.
+
+**[tarsomnia.vercel.app](https://tarsomnia.vercel.app)**
 
 - **On**: the tarsier stares, and the screen and the Mac do not sleep when idle.
 - **Off**: the tarsier sleeps, and the Mac sleeps as usual.
 
-Click the switch, slide it, or press Space. The eyes open as far as the switch is slid. The app always starts off. Closing the window leaves the switch as it is, and clicking the Dock icon brings the window back. The Dock icon shows whether it is on. Quitting turns it off.
+Click the switch, slide it, or press Space. The app always starts off, and quitting turns it off. Closing the window leaves the switch as it is, and the Dock icon brings the window back and shows whether it is on.
 
 Closing the lid still puts the Mac to sleep. On battery, the Mac stays awake until the battery runs out.
 
-## Develop
+## What is where
 
-Needs Xcode with Swift 6.2 or later. Runs on macOS 15 or later.
+| Folder | What it is |
+| --- | --- |
+| [`apps/mac`](apps/mac) | The app: Swift and SwiftUI |
+| [`apps/web`](apps/web) | The landing page: Astro, React and Three.js, with Vite+ |
+| [`art`](art) | The two original pictures, and the scripts that turn them into everything both apps show |
 
-```sh
-./scripts/build-app.sh         # builds dist/Tarsomnia.app
-swift scripts/make-art.swift   # rebuilds the icons from design/concepts
-uv run scripts/make-frames.py  # rebuilds the pictures between asleep and awake
-```
+The two apps share the art and nothing else, so each is built on its own.
 
-## Landing page
+## The Mac app
 
-`site/` is a Vite page with Three.js and GSAP ScrollTrigger. One value, the time of day, drives everything: scrolling, dragging the sky and the switch all turn the same wheel, and the tarsier wakes at night and sleeps by day.
-
-```sh
-cd site
-pnpm install
-pnpm dev     # open the page
-pnpm build   # type-check and build to site/dist
-pnpm art     # recut the character from design/concepts (needs uv)
-pnpm props   # render the sun, moon, clouds, star and title (needs Blender and ImageMagick)
-```
-
-Vercel builds `site/` and publishes it on every push to `main`.
-
-## Release
-
-The page's download button always points at the newest GitHub release.
-
-1. Raise `CFBundleShortVersionString` and `CFBundleVersion` in `Resources/Info.plist`, commit and push.
-2. Build and publish, with the new version in place of `1.0.1`:
+Needs Xcode with Swift 6.2 or later, and [uv](https://docs.astral.sh/uv/) for the DMG. Runs on macOS 15 or later.
 
 ```sh
-./scripts/build-dmg.sh
-gh release create v1.0.1 dist/Tarsomnia.dmg --generate-notes
+cd apps/mac
+./scripts/build-app.sh   # builds dist/Tarsomnia.app
+./scripts/build-dmg.sh   # builds the app and the DMG that the page serves
 ```
 
 The app is signed ad hoc, not notarized by Apple. On another Mac, the first open has to be allowed in System Settings > Privacy & Security > Open Anyway.
+
+## The landing page
+
+Needs [Vite+](https://viteplus.dev).
+
+```sh
+cd apps/web
+vp install
+vp run dev      # open the page
+vp run check    # format, lint and type-check
+vp run build    # build to dist/
+```
+
+Keep the `run`: these are Astro's scripts. Plain `vp dev` and `vp build` start Vite alone.
+
+One value, the time of day, drives the scene: scrolling, dragging the sun or moon, and the switch all move it, and the tarsier wakes at night and sleeps by day.
+
+## The art
+
+Only needed to change how something looks. Run from this folder; each script says what it writes.
+
+```sh
+uv run art/make-frames.py    # the app's pictures between asleep and awake
+swift art/make-icons.swift   # the app's icons
+uv run art/make-relief.py    # the page's character, cut into layers
+sh art/render-props.sh       # the page's sun, moon, clouds, star and title (Blender, ImageMagick)
+```
+
+## Releasing
+
+A push to `main` publishes the page. To release the app:
+
+1. Raise `CFBundleShortVersionString` and `CFBundleVersion` in `apps/mac/Resources/Info.plist`.
+2. Run `./scripts/build-dmg.sh` in `apps/mac`. It replaces `apps/web/public/Tarsomnia.dmg`.
+3. Commit and push.
+
+The DMG is in git while this repository is private, because nobody else can download from its GitHub releases. Once it is public, move the DMG to releases and point `DOWNLOAD` in `apps/web/src/components/Story.tsx` at the newest one.

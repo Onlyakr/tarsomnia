@@ -1,0 +1,136 @@
+.story {
+  position: relative;
+  pointer-events: none;
+}
+
+.beat {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 130vh;
+  padding: 0 7vw;
+}
+
+.beat > * {
+  max-width: 30rem;
+  margin: 0;
+}
+
+/* Clear of the branch, which crosses below the middle. */
+.beat:is(:nth-child(2), :nth-child(3), :last-child) {
+  padding-bottom: 14vh;
+}
+
+/* Clear of the moon. */
+.beat:nth-child(4) {
+  align-items: flex-end;
+  padding-top: 30vh;
+}
+
+.beat:nth-child(4) > * {
+  width: 100%;
+}
+
+.beat:first-child {
+  min-height: 100vh;
+  min-height: 100svh;
+  justify-content: flex-end;
+  /* Ends above the branch. */
+  padding-bottom: 38svh;
+}
+
+.beat:last-child {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+.heading {
+  font:
+    400 clamp(2.4rem, 4.2vw, 4.25rem) / 1.08 'Bagel Fat One',
+    Mitr,
+    sans-serif;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  white-space: pre-line;
+}
+
+:lang(th) .heading {
+  font-family: Mitr, sans-serif;
+  font-weight: 600;
+  font-size: clamp(2.1rem, 3.8vw, 3.7rem);
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+.text {
+  font-size: 1.25rem;
+  line-height: 1.55;
+}
+
+.heading + .text {
+  margin-top: 1.25rem;
+}
+
+.beat:first-child > .text {
+  max-width: 19rem;
+}
+
+.download {
+  pointer-events: auto;
+  margin-top: 1.5rem;
+  padding: 0.85rem 1.6rem;
+  border-radius: 999px;
+  background: linear-gradient(color-mix(in srgb, var(--ink) 86%, #fff), var(--ink) 55%);
+  box-shadow:
+    inset 0 2px 2px #ffffff59,
+    inset 0 -3px 6px #2a0f2a59,
+    0 6px 14px #2a0f2a40;
+  color: var(--button-text);
+  font-weight: 600;
+  font-size: 1.0625rem;
+  text-decoration: none;
+  transition: transform 0.15s ease-out;
+}
+
+.download:active {
+  transform: scale(0.96);
+}
+
+.hint {
+  position: absolute;
+  top: calc(100svh - 64px);
+  right: 7vw;
+  font-size: 1rem;
+}
+
+:global(.still) .hint {
+  display: none;
+}
+
+@media (max-width: 799px) {
+  .beat,
+  .beat:is(:nth-child(2), :nth-child(3), :nth-child(4), :last-child) {
+    justify-content: flex-end;
+    align-items: flex-start;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 0 24px 124px;
+  }
+
+  .beat:first-child {
+    padding-bottom: 130px;
+  }
+
+  .text {
+    font-size: 1.125rem;
+  }
+
+  .heading {
+    font-size: 2.1rem;
+  }
+
+  .hint {
+    display: none;
+  }
+}

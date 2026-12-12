@@ -1,0 +1,57 @@
+/* The app's own switch. The page sets --wake, from 0 to 1, on every frame, and everything here follows it. */
+.switch {
+  --stand: color-mix(in srgb, #4a3a8c calc(var(--wake, 0) * 100%), #e58f86);
+  position: fixed;
+  z-index: 2;
+  bottom: 28px;
+  left: 50%;
+  width: 112px;
+  height: 60px;
+  margin-left: -56px;
+  padding: 0;
+  border: 0;
+  border-radius: 30px;
+  background: color-mix(in srgb, #271c58 calc(var(--wake, 0) * 100%), #b8655f);
+  box-shadow:
+    inset 0 4px 8px #2a0f2a80,
+    0 0 0 8px var(--stand),
+    0 -2px 0 8px color-mix(in srgb, var(--stand) 65%, #fff),
+    0 10px 22px 4px #2a0f2a4d;
+  cursor: grab;
+  touch-action: none;
+  /* Until the scene is ready there is nothing for it to move. */
+  visibility: hidden;
+}
+
+:global(.ready) .switch {
+  visibility: visible;
+}
+
+.switch:focus-visible {
+  outline-offset: 12px;
+}
+
+.switch:active {
+  cursor: grabbing;
+}
+
+/* The knob is the character's own eye, as 24 pictures side by side. */
+.knob {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: url('/knob.webp') calc(var(--frame, 0) * -50px) 0 / 1200px 50px;
+  box-shadow: 0 4px 7px #2a0f2a80;
+  transform: translateX(calc(var(--wake, 0) * 52px));
+  transition:
+    scale 0.15s ease-out,
+    box-shadow 0.15s ease-out;
+}
+
+.switch:active .knob {
+  scale: 0.95;
+  box-shadow: 0 2px 4px #2a0f2a80;
+}

@@ -1,0 +1,35 @@
+/* The class on <html> says how the scene is doing: ready, still (no WebGL), and night while the animal is awake. */
+:root {
+  --sky: #fcada5;
+  --ink: #42161c;
+  --button-text: #ffd9d3;
+  background: var(--sky);
+  color: var(--ink);
+  font-family: Mitr, sans-serif;
+  transition: color 0.4s;
+}
+
+:root.night {
+  --ink: #fff3dc;
+  --button-text: #3b2c80;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+:is(a, button):focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::after {
+    transition: none !important;
+  }
+}

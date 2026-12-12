@@ -2,7 +2,9 @@
 .build/
 dist/
 node_modules/
+.astro/
 *.dmg
+!apps/web/public/Tarsomnia.dmg
 
 # Secrets and local settings
 .env*

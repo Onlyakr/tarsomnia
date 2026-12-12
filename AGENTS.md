@@ -1,22 +1,31 @@
 # Tarsomnia
 
-A small macOS app (SwiftUI, Swift Package Manager) that keeps the screen and the Mac awake while its switch is on. See [README.md](README.md) for behavior.
+A Mac app that keeps the Mac awake while its switch is on, and its landing page. See [README.md](README.md) for what it does and every command.
 
 ## Layout
 
-- `Sources/Tarsomnia`: the app. `AppModel` holds the power assertion, and `isOn` is computed from it. `wakefulness` in `ContentView` is the one number that moves the eyes, colours and knob together.
-- `design/concepts`: the original art and its prompts. `scripts/make-frames.py` draws every moment between its two pictures, and `scripts/make-art.swift` makes the icons, so do not edit `Resources` by hand.
-- `site`: the landing page. The character is the concept art laid over a relief, made by `site/scripts/make-relief.py`. It only works from the front, so keep the camera within about 0.3 radians of it.
-- On the site, `Mood.wake` is that same number, sprung in `World.rouse`. The sun and moon run on one fixed track (`track` in `world.ts`). One follows the pointer along it, and has to get 70% of the way to the edge of the window, or be flicked, to bring the other one in from the opposite edge. The switch tips over at half.
-- `site/scripts/render-props.py`: the sun, moon, clouds, star and title, modelled as vinyl toys in Blender. New scenery is made there, under the same lights, not with plain Three.js shapes.
+- `apps/mac/Sources/Tarsomnia`: the app. `AppModel` holds the power assertion, and `isOn` is computed from it. `wakefulness` in `ContentView` is the one number that moves the eyes, colours and knob together.
+- `apps/web/src/components`: the page in React. It holds the words and the state.
+- `apps/web/src/scene`: the 3D scene in Three.js, with no React. `start.ts` is its only door. `Mood.wake` is the same number as the app's `wakefulness`.
+- `apps/web/src/copy.ts`: every word on the page, in English and Thai.
+- `art`: the original pictures and the scripts that generate `apps/mac/Resources` and most of `apps/web/public`. Change the script, not the generated file.
 
 ## Always
 
-- The character must look like the art in `design/concepts`, on the page as in the app. Do not redraw it in code.
-- Home is one character and one switch. Add nothing unless the owner asks.
-- No visible text. The switch has an accessibility label in English and Thai.
+- The character must look like the art in `art/concepts`, in the app and on the page. Do not redraw it in code.
+- New scenery is modelled in `art/render-props.py`, under the same lights, not with plain Three.js shapes.
+- The app is one character and one switch, with no visible text. Add nothing unless the owner asks.
 - Closing the lid still sleeps the Mac. Do not claim otherwise.
-- Run `./scripts/build-app.sh` and try the switch in the real app before calling work done. `pmset -g assertions` must list Tarsomnia only while it is on. There are no unit tests.
-- The app is sandboxed with no exceptions. Do not add an entitlement unless a feature the owner asked for needs it.
-- The page loads nothing from other sites, and the Content-Security-Policy in `site/vercel.json` enforces that. New assets are served from `site/public`.
-- A push to `main` publishes the page at https://tarsomnia.vercel.app. The app itself is published only by a GitHub release (README, Release).
+
+## The app
+
+- It is sandboxed with no exceptions. Do not add an entitlement unless a feature the owner asked for needs it.
+- There are no unit tests. Build it, try the switch, and check that `pmset -g assertions` lists Tarsomnia only while it is on.
+
+## The page
+
+- The character is the art laid over a relief, so it only works from the front. Keep the camera within about 0.3 radians of it.
+- The sun and moon run on one fixed track (`track` in `world.ts`). One follows the pointer along it, and has to get 70% of the way to the edge of the window, or be flicked, to bring the other one in from the opposite edge. The switch tips over at half.
+- Anything that changes on every frame is set on the element, not through React state.
+- It loads nothing from other sites. The Content-Security-Policy in `astro.config.mjs` and the headers in `vercel.json` enforce that.
+- Run `vp run check` and `vp run build` before calling work done.

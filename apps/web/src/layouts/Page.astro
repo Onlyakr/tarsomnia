@@ -1,0 +1,37 @@
+---
+import '@fontsource/bagel-fat-one/latin-400.css'
+import '@fontsource/mitr/400.css'
+import '@fontsource/mitr/600.css'
+import '../styles/global.css'
+import { Landing } from '../components/Landing'
+import { copy, languages, type Language } from '../copy'
+
+const { language } = Astro.props as { language: Language }
+const { description } = copy[language]
+const address = (path: string) => new URL(path, Astro.site).href
+---
+
+<!doctype html>
+<html lang={language}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tarsomnia: keeps your Mac awake while AI agents work</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#fcada5" />
+    <link rel="icon" href="/icon.png" />
+    <link rel="canonical" href={address(languages[language].path)} />
+    {Object.entries(languages).map(([code, { path }]) => <link rel="alternate" hreflang={code} href={address(path)} />)}
+    <link rel="alternate" hreflang="x-default" href={address('/')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Tarsomnia" />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={address(languages[language].path)} />
+    <meta property="og:image" content={address('/og.jpg')} />
+    <meta property="og:image:alt" content="A furry tarsier with huge yellow eyes, wide awake on a branch under the moon" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <Landing language={language} client:load />
+  </body>
+</html>
