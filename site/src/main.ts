@@ -14,8 +14,8 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches
 const wide = matchMedia('(min-width: 800px)')
 const find = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!
 
-/** Always the newest release. See "Release" in the README. */
-const DOWNLOAD = 'https://github.com/Onlyakr/tarsomnia/releases/latest/download/Tarsomnia.dmg'
+/** Served with the page while the repository is private. */
+const DOWNLOAD = '/Tarsomnia.dmg'
 
 /** One shot per section in copy.ts. */
 const shots: { wide: Shot; narrow: Shot }[] = [
