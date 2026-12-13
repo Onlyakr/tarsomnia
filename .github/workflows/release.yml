@@ -1,0 +1,44 @@
+# Builds the DMG on GitHub's Mac and publishes it, when a version tag such as v1.2.3 is pushed.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check that the tag matches the app's version
+        run: |
+          version="$(plutil -extract CFBundleShortVersionString raw apps/mac/Resources/Info.plist)"
+          test "v$version" = "$GITHUB_REF_NAME"
+
+      - run: brew install uv
+
+      - run: ./apps/mac/scripts/build-dmg.sh
+
+      - name: Publish
+        working-directory: apps/mac/dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          shasum -a 256 Tarsomnia.dmg > Tarsomnia.dmg.sha256
+          cat > notes.md <<'NOTES'
+          **Install**: open `Tarsomnia.dmg` and drag the app onto Applications.
+
+          **First open**: the app is not notarized by Apple, so macOS blocks it once. Go to System Settings > Privacy & Security and click Open Anyway.
+
+          Needs macOS 15 or later, on Apple silicon or Intel. Closing the lid still puts the Mac to sleep.
+          NOTES
+          gh release create "$GITHUB_REF_NAME" Tarsomnia.dmg Tarsomnia.dmg.sha256 \
+            --verify-tag --title "Tarsomnia ${GITHUB_REF_NAME#v}" --notes-file notes.md

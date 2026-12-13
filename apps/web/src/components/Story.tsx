@@ -2,8 +2,8 @@ import type { Ref } from 'react'
 import type { Copy } from '../copy'
 import { ButtonLink } from './ButtonLink'
 
-/** Served with the page. */
-const DOWNLOAD = '/Tarsomnia.dmg'
+/** The newest release, built by GitHub Actions. */
+const DOWNLOAD = 'https://github.com/Onlyakr/tarsomnia/releases/latest/download/Tarsomnia.dmg'
 
 /** On a wide screen each beat keeps clear of what its shot shows. On a narrow one they all sit at the bottom. */
 const PLACES = [
@@ -39,7 +39,7 @@ export function Story({ ref, words, onDownload }: StoryProps) {
             {text}
           </p>
           {download && (
-            <ButtonLink className="pointer-events-auto mt-6 short:mt-4" href={DOWNLOAD} download onClick={onDownload}>
+            <ButtonLink className="pointer-events-auto mt-6 short:mt-4" href={DOWNLOAD} onClick={onDownload}>
               {words.download}
             </ButtonLink>
           )}

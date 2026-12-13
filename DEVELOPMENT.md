@@ -19,7 +19,7 @@ Needs Xcode with Swift 6.2 or later, and [uv](https://docs.astral.sh/uv/) for th
 ```sh
 cd apps/mac
 ./scripts/build-app.sh   # builds dist/Tarsomnia.app
-./scripts/build-dmg.sh   # builds the app and the DMG that the page serves
+./scripts/build-dmg.sh   # builds the app and dist/Tarsomnia.dmg
 ```
 
 The app is signed ad hoc, not notarized by Apple. On another Mac, the first open has to be allowed in System Settings > Privacy & Security > Open Anyway.
@@ -56,7 +56,7 @@ sh art/render-props.sh       # the page's sun, moon, clouds, star and title (Ble
 A push to `main` publishes the page. To release the app:
 
 1. Raise `CFBundleShortVersionString` and `CFBundleVersion` in `apps/mac/Resources/Info.plist`.
-2. Run `./scripts/build-dmg.sh` in `apps/mac`. It replaces `apps/web/public/Tarsomnia.dmg`.
-3. Commit and push.
+2. Commit and push.
+3. Tag that commit with the same version and push the tag: `git tag v1.2.3 && git push origin v1.2.3`.
 
-The DMG is in git because the page serves it itself. To stop keeping it there, move it to GitHub releases and point `DOWNLOAD` in `apps/web/src/components/Story.tsx` at the newest one.
+[GitHub Actions](.github/workflows/release.yml) then builds the DMG and publishes it as a release. The page always links to the newest one. Do not upload a DMG built on your own Mac.
