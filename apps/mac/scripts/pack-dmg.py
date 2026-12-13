@@ -1,4 +1,5 @@
 # /// script
+# requires-python = ">=3.12"
 # dependencies = ["dmgbuild"]
 # ///
 """Packs dist/Tarsomnia.app into a DMG. Run through build-dmg.sh. Usage: pack-dmg.py BACKGROUND.jpg OUT.dmg"""

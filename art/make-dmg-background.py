@@ -1,4 +1,5 @@
 # /// script
+# requires-python = ">=3.12"
 # dependencies = ["numpy", "pillow"]
 # ///
 """Paints the DMG window's background from the landing page's pieces. Usage: make-dmg-background.py OUT.jpg
