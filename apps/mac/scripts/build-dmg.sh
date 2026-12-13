@@ -7,8 +7,8 @@ cd "$(dirname "$0")/.."
 work="$(mktemp -d)"
 out=dist/Tarsomnia.dmg
 
-uv run ../../art/make-dmg-background.py "$work/back.jpg"
+uv run --locked ../../art/make-dmg-background.py "$work/back.jpg"
 rm -f "$out"
-uvx dmgbuild -s scripts/dmg-settings.py -D "work=$work" Tarsomnia "$out" >/dev/null
+uv run --locked scripts/pack-dmg.py "$work/back.jpg" "$out"
 hdiutil verify -quiet "$out"
 ls -l "$out"
