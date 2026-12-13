@@ -19,7 +19,7 @@
     0 -2px 0 8px color-mix(in srgb, var(--stand) 65%, #fff),
     0 10px 22px 4px rgb(from var(--color-shade) r g b / 0.302);
   cursor: grab;
-  touch-action: none;
+  touch-action: pan-y;
   /* Until the scene is ready there is nothing for it to move. */
   visibility: hidden;
 }

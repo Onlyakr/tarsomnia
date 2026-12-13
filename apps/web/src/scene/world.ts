@@ -5,6 +5,7 @@ import type { Shot } from './shots'
 import { Sky, type SkyArt } from './sky'
 import { connectSwitch, showSwitch } from './switch'
 import type { Mood, Tarsier } from './tarsier'
+import { keepSideways } from './touch'
 
 type WorldOptions = {
   canvas: HTMLCanvasElement
@@ -19,6 +20,11 @@ type WorldOptions = {
   onNight: (isNight: boolean) => void
 }
 
+/** How much the camera sees from top to bottom, in degrees. */
+const FOV = 28
+/** The top of the character's head and the underside of the lower branch. */
+const REACH = { top: 4.6, bottom: -1.75 }
+
 /** Draws the scene on every frame, and passes the pointer on to whatever it is on. */
 export class World {
   readonly shot: Shot
@@ -28,7 +34,7 @@ export class World {
   private readonly canvas: HTMLCanvasElement
   private readonly renderer: THREE.WebGLRenderer
   private readonly scene = new THREE.Scene()
-  private readonly camera = new THREE.PerspectiveCamera(28, 1, 0.1, 120)
+  private readonly camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 120)
   private readonly timer = new THREE.Timer()
   private readonly light = new THREE.DirectionalLight('#fff', 2)
   private readonly sky: Sky
@@ -107,6 +113,7 @@ export class World {
       const isOnBody = daylight.isPulled && this.sky.isOnBody(this.pointer, daylight.isNight)
       if (event.touches.length === 1 && isOnBody) event.preventDefault()
     }
+    keepSideways(canvas, signal)
     addEventListener('pointermove', move, { signal })
     canvas.addEventListener('pointerdown', down, { signal })
     canvas.addEventListener('pointerup', drop, { signal })
@@ -146,6 +153,17 @@ export class World {
     )
     tarsier.update(time, delta, still)
     this.renderer.render(this.scene, this.camera)
+  }
+
+  /** The shot, moved back until the character fits between two heights on the screen, and up until it is clear of the lower. */
+  fit(shot: Shot, top: number, bottom: number): Shot {
+    const tall = this.canvas.clientHeight
+    const view = 2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2))
+    // In a tiny window there may be no room at all, and the character still has to be seen.
+    const room = Math.max(bottom - top, tall / 5)
+    const distance = Math.max(shot.distance, ((REACH.top - REACH.bottom) * tall) / (room * view))
+    const shiftY = 0.5 - bottom / tall - (REACH.bottom - shot.height) / (distance * view)
+    return { ...shot, distance, shiftY: Math.max(shot.shiftY, shiftY) }
   }
 
   private placeCamera() {

@@ -15,9 +15,6 @@
 
   --shadow-button: inset 0 2px 2px #ffffff59, inset 0 -3px 6px #2a0f2a59, 0 6px 14px #2a0f2a40;
   --shadow-note: inset 0 2px 2px #fff, inset 0 -4px 8px #c98a5c40, 0 14px 34px #2a0f2a59;
-
-  /* From here up, the text sits beside the character. Below, under it. journey.ts has the same number. */
-  --breakpoint-wide: 800px;
 }
 
 /* These change with the time of day. The scene sets --sky on every frame. */
@@ -25,6 +22,19 @@
   --color-sky: var(--sky);
   --color-ink: var(--ink);
   --color-on-ink: var(--on-ink);
+}
+
+/* The text sits beside the character, not under it: on a wide window, and on a phone on its side. */
+@custom-variant wide {
+  @media (min-width: 800px), (orientation: landscape) and (max-height: 500px) {
+    @slot;
+  }
+}
+/* A phone on its side, which has little height. shots.ts asks the same two questions. */
+@custom-variant short {
+  @media (orientation: landscape) and (max-height: 500px) {
+    @slot;
+  }
 }
 
 /* The class on <html> says how the scene is doing: ready, still (no WebGL), and night while the animal is awake. */
@@ -37,6 +47,8 @@
     --sky: var(--color-day);
     --ink: var(--color-cocoa);
     --on-ink: #ffd9d3;
+    /* The space beside the text in the wide layout, clear of the camera on a phone on its side. */
+    --side: max(7vw, env(safe-area-inset-left) + 1rem);
     background: var(--sky);
     color: var(--ink);
     /* Each font's own, as Thai needs more room than Latin. */

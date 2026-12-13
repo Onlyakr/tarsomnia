@@ -6,6 +6,7 @@ import type { Scene } from '../scene/start'
 export function useScene(language: Language) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const toggle = useRef<HTMLButtonElement>(null)
+  const title = useRef<HTMLHeadingElement>(null)
   const story = useRef<HTMLElement>(null)
   const scene = useRef<Scene>(undefined)
   const [isNight, setIsNight] = useState(false)
@@ -16,7 +17,13 @@ export function useScene(language: Language) {
     // Loaded apart, so the words are there and the links work before the 3D code arrives.
     import('../scene/start')
       .then(({ startScene }) =>
-        startScene({ canvas: canvas.current!, toggle: toggle.current!, story: story.current!, onNight: setIsNight }),
+        startScene({
+          canvas: canvas.current!,
+          toggle: toggle.current!,
+          title: title.current!,
+          story: story.current!,
+          onNight: setIsNight,
+        }),
       )
       .then(
         (started) => {
@@ -46,7 +53,9 @@ export function useScene(language: Language) {
   useEffect(() => {
     document.documentElement.lang = language
     scene.current?.plan()
+    // And once more in its own font, which is only fetched when the words first need it.
+    void document.fonts.ready.then(() => scene.current?.plan())
   }, [language])
 
-  return { canvas, toggle, story, isNight }
+  return { canvas, toggle, title, story, isNight }
 }

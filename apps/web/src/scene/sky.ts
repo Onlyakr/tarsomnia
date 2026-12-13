@@ -81,6 +81,11 @@ export class Sky {
     return (position.z - DEPTH) * Math.tan(THREE.MathUtils.degToRad(fov / 2)) * aspect
   }
 
+  /** How high the middle of a body can go with all of it in view. iPhones cut the scene off below the clock. */
+  private ceiling({ radius }: Body) {
+    return 1 - (radius * this.camera.aspect) / this.halfWidth
+  }
+
   /** How far apart the sun and moon run on the track: as one slips off one edge, the other appears at the other. */
   get span() {
     return 2 + (2 * this.sun.radius) / this.halfWidth
@@ -129,7 +134,8 @@ export class Sky {
     const eye = this.camera.position
     for (const body of [this.sun, this.moon]) {
       const x = this.along(body, turn)
-      const way = new THREE.Vector3(x, track(x, this.shot.lift), 0.5).unproject(this.camera).sub(eye)
+      const y = Math.min(track(x, this.shot.lift), this.ceiling(body))
+      const way = new THREE.Vector3(x, y, 0.5).unproject(this.camera).sub(eye)
       body.sprite.position.copy(eye).addScaledVector(way, (DEPTH - eye.z) / way.z)
     }
   }

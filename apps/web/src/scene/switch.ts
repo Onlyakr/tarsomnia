@@ -1,4 +1,5 @@
 import type { Daylight } from './daylight'
+import { keepSideways } from './touch'
 
 /** How far the knob can go, in pixels, and how many pictures of the eye there are. Both as in EyeSwitch.module.css. */
 const TRAVEL = 52
@@ -26,12 +27,14 @@ export function connectSwitch(button: HTMLElement, daylight: Daylight, signal: A
   }
   const drop = (event: PointerEvent) => {
     if (hasMoved) daylight.letGo('switch', event)
+    // A mouse clicks straight after this and a finger does not. Any later click is a new one, perhaps from a keyboard.
+    setTimeout(() => (hasMoved = false))
   }
   const click = () => {
-    // A slide ends in a click too, and has already been dealt with.
+    // A slide with a mouse ends in a click too, and has already been dealt with.
     if (!hasMoved) daylight.flip()
-    hasMoved = false
   }
+  keepSideways(button, signal)
   button.addEventListener('pointerdown', down, { signal })
   button.addEventListener('pointermove', move, { signal })
   button.addEventListener('pointerup', drop, { signal })
