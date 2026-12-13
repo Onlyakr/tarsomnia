@@ -2,7 +2,7 @@ import type { Ref } from 'react'
 import type { Copy } from '../copy'
 import { ButtonLink } from './ButtonLink'
 
-/** Served with the page while the repository is private. */
+/** Served with the page. */
 const DOWNLOAD = '/Tarsomnia.dmg'
 
 /** On a wide screen each beat keeps clear of what its shot shows. On a narrow one they all sit at the bottom. */

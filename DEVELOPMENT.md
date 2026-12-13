@@ -59,4 +59,4 @@ A push to `main` publishes the page. To release the app:
 2. Run `./scripts/build-dmg.sh` in `apps/mac`. It replaces `apps/web/public/Tarsomnia.dmg`.
 3. Commit and push.
 
-The DMG is in git while this repository is private, because nobody else can download from its GitHub releases. Once it is public, move the DMG to releases and point `DOWNLOAD` in `apps/web/src/components/Story.tsx` at the newest one.
+The DMG is in git because the page serves it itself. To stop keeping it there, move it to GitHub releases and point `DOWNLOAD` in `apps/web/src/components/Story.tsx` at the newest one.

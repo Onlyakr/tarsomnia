@@ -28,3 +28,7 @@ Good to know:
 ## Build it yourself
 
 See [DEVELOPMENT.md](DEVELOPMENT.md).
+
+## License
+
+[MIT](LICENSE)
